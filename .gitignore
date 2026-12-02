@@ -43,3 +43,6 @@ coverage/
 # assets/images/*.jpg
 # assets/images/*.png
 # assets/videos/*.mp4
+# Local only: internal copy brief (would be served publicly) and design-tool cache
+PRODUCT.md
+.impeccable/
