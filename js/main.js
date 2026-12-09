@@ -301,9 +301,9 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 
-// "Request an invite" / "Invite a friend" open as a pop-up (js/invite.js, loaded on first use).
-// The links still work as plain pages without JS, with modifier keys, and on the invite pages themselves.
-const onInvitePage = /invite(-a-friend)?\.html$/.test(location.pathname);
+// "Invite a friend" opens as a pop-up (js/invite.js, loaded on first use). The link still works as a plain page
+// without JS, with modifier keys, and on the invite page itself.
+const onInvitePage = /invite-a-friend\.html$/.test(location.pathname);
 function openInvite(kind) {
     if (window.MercuriInvite) return window.MercuriInvite.open(kind);
     const s = document.createElement('script');
@@ -312,17 +312,31 @@ function openInvite(kind) {
     document.head.appendChild(s);
 }
 document.addEventListener('click', function (e) {
-    const a = e.target.closest && e.target.closest('a[href*="invite.html"], a[href*="invite-a-friend.html"]');
+    const a = e.target.closest && e.target.closest('a[href*="invite-a-friend.html"]');
     if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (onInvitePage) return;
     e.preventDefault();
-    openInvite(a.getAttribute('href').includes('invite-a-friend.html') ? 'friend' : 'invite');
+    openInvite('friend');
 });
-// Ad links: any page + ?invite=1 or #invite opens the Request an invite pop-up on arrival (e.g. mercuri.cx/?invite=1).
-// Opening never fires a Lead; that happens only after a successful submit (js/invite.js).
-if (!onInvitePage && (new URLSearchParams(location.search).get('invite') === '1' || location.hash === '#invite')) openInvite('invite');
 
-// First-touch attribution, sent with Request an invite (js/invite.js). Stored once per tab on the first page
+// "Get started" links go to the app's sign-up. A click is the Lead (Meta) and generate_lead (GA4), with the
+// first-touch attribution below. ponytail: counts clicks, not finished sign-ups; track sign-ups in the app if
+// that gap matters. The browser Lead only: the server-side Lead came from the invite form's Apps Script.
+document.addEventListener('click', function (e) {
+    const a = e.target.closest && e.target.closest('a[href^="https://client.mercuri.cx/auth/signup"]');
+    if (!a || e.defaultPrevented) return;
+    let touch = {};
+    try { touch = JSON.parse(sessionStorage.getItem('mercuri_first_touch')) || {}; } catch (err) {}
+    if (window.gtag) gtag('event', 'generate_lead', { method: 'signup_click', ...touch });
+    if (!window.fbq) return;
+    fbq('track', 'Lead', { content_name: 'Get started' });
+    // Same-tab clicks wait a moment so the pixel's request isn't cancelled by the page leaving.
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank') return;
+    e.preventDefault();
+    setTimeout(function () { location.href = a.href; }, 300);
+});
+
+// First-touch attribution, sent with the Get started Lead above. Stored once per tab on the first page
 // viewed, so moving between pages before opening the pop-up keeps the ad's values; later pages never overwrite it.
 (function () {
     try {
