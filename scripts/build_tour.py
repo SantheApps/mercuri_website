@@ -101,7 +101,7 @@ mains["start"] = (h4("Getting Started", pill(dot("#16A34A") + "Set up with the M
     + '<div style="display: flex; flex-wrap: wrap; gap: 12px">'
     + gs("WhatsApp Onboarding", "Your WhatsApp Business number, connected by QR code.", True)
     + gs("SMS Onboarding", "An SMS number for texts in the US, UK, Canada or Australia.", True)
-    + gs("Email", "Campaigns and replies sent from your own address.", True)
+    + gs("Email", "Campaigns and automatic emails, sent in your business name.", True)
     + gs("Create Template", "Confirmation, reminder and campaign messages, approved by Meta.", True)
     + gs("Manage Contacts", "Clients synced from Wix Bookings or imported by CSV.", True)
     + gs("Invite Team Members", "Front desk and teachers reply from the same inbox.", False) + '</div>')
