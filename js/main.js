@@ -350,13 +350,13 @@ document.addEventListener('click', function (e) {
     } catch (e) {} // storage blocked (private mode, settings): the form still sends, without attribution
 })();
 
-// Hero phone: replays the booking conversation while it is on screen. Each element shows from step
-// data-show onwards, or only at step data-only (typing dots). No JS or reduced motion keeps the finished thread.
+// Hero phone: replays the lock-screen notifications (email, SMS, WhatsApp) while it is on screen. Each element shows from step
+// data-show onwards, or only at step data-only (typing dots). No JS or reduced motion keeps all notifications showing.
 (function () {
     const chat = document.getElementById('hero-chat');
     if (!chat || !window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const items = chat.querySelectorAll('[data-show], [data-only]');
-    const durations = [900, 1300, 1500, 2600, 1600, 1300, 4000]; // ms on each step; the last holds the booking
+    const durations = [900, 1300, 1500, 2600, 1600, 1300, 4000]; // ms on each step; the last holds all three
     let step = 0;
     let timer;
     const render = () => items.forEach((el) => {
